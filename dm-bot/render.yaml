@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: vyomacre-dm
+    runtime: python
+    plan: starter          # free plan sleep karta hai, webhook ke liye starter better
+    rootDir: dm-bot
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: VERIFY_TOKEN
+        generateValue: true
+      - key: IG_PAGE_ID
+        sync: false
+      - key: PAGE_ACCESS_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_KEY
+        generateValue: true
