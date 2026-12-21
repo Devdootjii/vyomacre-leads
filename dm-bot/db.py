@@ -50,6 +50,12 @@ def init():
               created_at  timestamptz NOT NULL DEFAULT now()
             );
             CREATE INDEX IF NOT EXISTS dm_messages_igsid_idx ON dm_messages (igsid, created_at DESC);
+            CREATE TABLE IF NOT EXISTS comment_replies (
+              comment_id  text PRIMARY KEY,
+              media_id    text,
+              action      text,
+              created_at  timestamptz NOT NULL DEFAULT now()
+            );
             """
         )
 
@@ -117,6 +123,21 @@ def insert_lead(lead: dict) -> str:
             lead,
         )
         return str(cur.fetchone()[0])
+
+
+def comment_seen(comment_id: str) -> bool:
+    with conn() as c, c.cursor() as cur:
+        cur.execute("SELECT 1 FROM comment_replies WHERE comment_id = %s", (comment_id,))
+        return cur.fetchone() is not None
+
+
+def log_comment(comment_id: str, media_id: str, action: str) -> None:
+    with conn() as c, c.cursor() as cur:
+        cur.execute(
+            "INSERT INTO comment_replies (comment_id, media_id, action) VALUES (%s, %s, %s)"
+            " ON CONFLICT (comment_id) DO NOTHING",
+            (comment_id, media_id, action),
+        )
 
 
 def recent(limit: int = 50) -> list[dict]:

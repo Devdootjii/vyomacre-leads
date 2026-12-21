@@ -114,3 +114,25 @@ Webhook ko locally test karne ke liye `curl` se POST bhej sakte ho:
 curl -X POST localhost:8000/webhook/instagram -H 'content-type: application/json' \
   -d '{"object":"instagram","entry":[{"messaging":[{"sender":{"id":"test1"},"message":{"mid":"m1","text":"hi"}}]}]}'
 ```
+
+---
+
+## Comment automation
+
+VyomAcre wali reels pe comment aane par link automatically chala jaata hai.
+AI-news wali reels pe kuch nahi jaata — filter caption pe hai.
+
+```
+comment aaya
+  -> webhook (field: comments)
+  -> media ka caption fetch karo
+  -> caption me "vyomacre" hai? haan to aage, warna skip
+  -> 1) public reply (comment ke neeche link)
+     2) private reply (commenter ko DM me link)
+  -> comment_replies table me log (ek comment pe ek hi baar)
+```
+
+**Chahiye:** permission `instagram_manage_comments`, aur webhook me field
+`comments` subscribe karo (Page subscribe karte waqt `messages,messaging_postbacks,comments`).
+
+Reply ka text badalna ho to `comments.py` me `PUBLIC_REPLY` / `PRIVATE_REPLY` edit karo.

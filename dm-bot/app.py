@@ -22,6 +22,7 @@ import os
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
+import comments
 import db
 import ig
 import rules
@@ -69,6 +70,15 @@ async def webhook(request: Request):
                 handle(event)
             except Exception:
                 logging.exception("event handle fail")
+
+        for change in entry.get("changes", []) or []:
+            if change.get("field") != "comments":
+                continue
+            try:
+                result = comments.handle(change)
+                logging.info("comment handled: %s", result)
+            except Exception:
+                logging.exception("comment handle fail")
     # Meta ko hamesha 200 chahiye, warna retry karta rehta hai
     return {"ok": True}
 
